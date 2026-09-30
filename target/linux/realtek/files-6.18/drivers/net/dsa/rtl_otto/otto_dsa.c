@@ -506,6 +506,7 @@ static void otto_dsa_83xx_setup_l2_mc_entry(struct otto_l2_entry *e, int vid, u6
 
 	e->type = L2_MULTICAST;
 	e->valid = true;
+	e->is_local_forward = true;
 
 	e->mc_portmask_index = mc_group;
 
