@@ -533,9 +533,9 @@ static bool otto_dsa_mac_is_unsnoop(const unsigned char *addr)
 	return false;
 }
 
-static int otto_dsa_83xx_port_mdb_add(struct dsa_switch *ds, int port,
-				      const struct switchdev_obj_port_mdb *mdb,
-				      const struct dsa_db db)
+static int otto_dsa_port_mdb_add(struct dsa_switch *ds, int port,
+				 const struct switchdev_obj_port_mdb *mdb,
+				 const struct dsa_db db)
 {
 	struct otto_dsa_priv *priv = ds->priv;
 	u64 mac = ether_addr_to_u64(mdb->addr);
@@ -613,9 +613,9 @@ out:
 	return err;
 }
 
-static int otto_dsa_83xx_port_mdb_del(struct dsa_switch *ds, int port,
-				      const struct switchdev_obj_port_mdb *mdb,
-				      const struct dsa_db db)
+static int otto_dsa_port_mdb_del(struct dsa_switch *ds, int port,
+				 const struct switchdev_obj_port_mdb *mdb,
+				 const struct dsa_db db)
 {
 	struct otto_dsa_priv *priv = ds->priv;
 	u64 mac = ether_addr_to_u64(mdb->addr);
@@ -813,8 +813,8 @@ const struct dsa_switch_ops rtldsa_83xx_switch_ops = {
 	.port_fdb_del		= otto_fdb_port_del,
 	.port_fdb_dump		= otto_fdb_port_dump,
 
-	.port_mdb_add		= otto_dsa_83xx_port_mdb_add,
-	.port_mdb_del		= otto_dsa_83xx_port_mdb_del,
+	.port_mdb_add		= otto_dsa_port_mdb_add,
+	.port_mdb_del		= otto_dsa_port_mdb_del,
 
 	.port_mirror_add	= otto_mirror_port_add,
 	.port_mirror_del	= otto_mirror_port_del,
@@ -873,6 +873,9 @@ const struct dsa_switch_ops rtldsa_93xx_switch_ops = {
 	.port_fdb_add		= otto_fdb_port_add,
 	.port_fdb_del		= otto_fdb_port_del,
 	.port_fdb_dump		= otto_fdb_port_dump,
+
+	.port_mdb_add		= otto_dsa_port_mdb_add,
+	.port_mdb_del		= otto_dsa_port_mdb_del,
 
 	.port_mirror_add	= otto_mirror_port_add,
 	.port_mirror_del	= otto_mirror_port_del,
