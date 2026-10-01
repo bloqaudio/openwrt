@@ -6,6 +6,7 @@
 #include <linux/inetdevice.h>
 #include <linux/regmap.h>
 
+#include "otto_flowctrl.h"
 #include "otto_lag.h"
 #include "otto_l2.h"
 #include "otto_l3.h"
@@ -492,6 +493,7 @@ const struct rtldsa_config rtldsa_930x_cfg = {
 	.enable_bcast_flood = otto_l2_930x_enable_bcast_flood,
 	.set_receive_management_action = rtldsa_930x_set_receive_management_action,
 	.qos_queue_sched_set = otto_qos_930x_queue_sched_set,
+	.flowctrl_init = otto_flowctrl_930x_init,
 	.qos_red_set = otto_qos_930x_red_set,
 	.qos_queue_drops_update = otto_qos_930x_queue_drops_update,
 	.tc_egress_shaper_set = otto_tc_930x_egress_shaper_set,
