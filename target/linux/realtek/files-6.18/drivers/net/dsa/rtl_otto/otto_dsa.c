@@ -958,6 +958,7 @@ static int otto_dsa_sw_probe(struct platform_device *pdev)
 		return -ENOMEM;
 
 	priv->r = r;
+	priv->flowctrl = r->flowctrl;
 	priv->iso = r->iso;
 	priv->l2 = r->l2;
 	priv->lag = r->lag;
@@ -1078,6 +1079,9 @@ static int otto_dsa_sw_probe(struct platform_device *pdev)
 		regmap_write(priv->map, priv->r->imr_glb, 1);
 
 	otto_l2_get_ageing_time(priv);
+
+	if (priv->flowctrl)
+		priv->flowctrl->init(priv);
 
 	if (priv->qos->init)
 		priv->qos->init(priv);
@@ -1263,6 +1267,7 @@ static const struct otto_dsa_cfg otto_dsa_930x_cfg = {
 	.imr_glb = RTL930X_IMR_GLB,
 	.port_ignore = 0x3f,
 
+	.flowctrl = &otto_flowctrl_930x_cfg,
 	.iso = &otto_iso_930x_cfg,
 	.l2 = &otto_l2_930x_cfg,
 	.lag = &otto_lag_930x_cfg,

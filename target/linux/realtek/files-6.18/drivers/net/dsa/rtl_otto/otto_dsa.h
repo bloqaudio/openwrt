@@ -18,6 +18,7 @@
 /* DSA bridge numbers start at 1 and stay below this */
 #define OTTO_DSA_MAX_BRIDGES 32
 
+#include "otto_flowctrl.h"
 #include "otto_iso.h"
 #include "otto_l2.h"
 #include "otto_lag.h"
@@ -350,6 +351,7 @@ struct otto_dsa_cfg {
 	u8 cpu_port;
 	u8 port_ignore;
 
+	const struct otto_flowctrl_cfg *flowctrl;
 	const struct otto_iso_cfg *iso;
 	const struct otto_l2_cfg *l2;
 	const struct otto_lag_cfg *lag;
@@ -384,6 +386,7 @@ struct otto_dsa_priv {
 	int mirror_group_ports[4];
 	int mirror_group_flower[4];	/* flower rules mirroring through each group */
 	const struct otto_dsa_cfg *r;
+	const struct otto_flowctrl_cfg *flowctrl;
 	const struct otto_iso_cfg *iso;
 	const struct otto_l2_cfg *l2;
 	const struct otto_lag_cfg *lag;
