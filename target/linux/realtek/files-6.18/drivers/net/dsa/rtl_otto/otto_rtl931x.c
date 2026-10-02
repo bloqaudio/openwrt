@@ -470,6 +470,7 @@ const struct rtldsa_config rtldsa_931x_cfg = {
 	.tc_egress_shaper_set = otto_tc_931x_egress_shaper_set,
 	.tc_max_burst = U16_MAX,
 	.storm_set = otto_tc_931x_storm_set,
+	.sample_set = otto_tc_931x_sample_set,
 	.qos_init = otto_qos_931x_init,
 	.pri_sel_port_pri = RTL931X_PRI_SEL_PORT_PRI(0),
 	.pri_sel_remap_dscp = RTL931X_REMAP_DSCP(0),
