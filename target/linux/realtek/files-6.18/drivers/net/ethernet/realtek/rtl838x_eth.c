@@ -1697,6 +1697,7 @@ static const struct rteth_cfg rteth_931x_cfg = {
 	.l2_ntfy_if_intr_msk	= RTETH_931X_L2_NTFY_IF_INTR_MSK,
 	.mac_force_mode_ctrl	= RTETH_931X_MAC_FORCE_MODE_CTRL,
 	.rst_glb_ctrl		= RTETH_931X_RST_GLB_CTRL,
+	.tx_queue_from_priority	= true,
 	.mac_reg		= { RTETH_931X_MAC_L2_ADDR_CTRL },
 	.confirm_disable_irqs	= rteth_93xx_confirm_disable_irqs,
 	.enable_rx_irq		= rteth_93xx_enable_rx_irq,
