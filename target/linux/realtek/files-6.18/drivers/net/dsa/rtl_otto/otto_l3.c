@@ -724,7 +724,7 @@ void otto_l3_route_update_hw(struct otto_l3_ctrl *ctrl, struct otto_l3_route *r,
 	bool no_port, no_l2, trap, shadowed;
 	int old_sa = -1, sa;
 	bool new_sa = false;
-	int dmac = r->id;
+	int dmac = ctrl->cfg->use_l3_tables ? 0 : r->id;
 
 	/* Stop waiting for the old address, also when the new one does not get in */
 	if (mac != r->nh.fdb.mac)
@@ -3452,6 +3452,22 @@ const struct otto_l3_config otto_l3_930x_cfg = {
 };
 
 const struct otto_l3_config otto_l3_931x_cfg = {
+	.use_l3_tables = true,
+	.fib_replay = true,
+	.find_slot = otto_l3tbl_931x_find_slot,
+	.get_smac = otto_l3tbl_931x_get_smac,
+	.set_smac = otto_l3tbl_931x_set_smac,
+	.set_egress_intf = otto_l3tbl_931x_set_egress_intf,
+	.host_route_write = otto_l3tbl_931x_host_route_write,
+	.get_router_mac = otto_l3tbl_931x_get_router_mac,
+	.set_router_mac = otto_l3tbl_931x_set_router_mac,
+	.set_nexthop = otto_l3tbl_931x_set_nexthop,
+	.route_lookup_hw = otto_l3tbl_931x_route_lookup_hw,
+	.route_rows_move = otto_l3tbl_931x_route_rows_move,
+	.route_matches = otto_l3tbl_931x_route_matches,
+	.route_write = otto_l3tbl_931x_route_write,
+	.prefix_rows = MAX_ROUTES,
+	.setup = otto_l3tbl_931x_setup,
 };
 
 static const struct of_device_id otto_l3_of_ids[] = {

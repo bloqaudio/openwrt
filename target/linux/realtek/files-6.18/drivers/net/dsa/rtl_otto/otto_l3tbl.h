@@ -93,6 +93,28 @@ int otto_l3tbl_930x_offload_resume(struct otto_l3_ctrl *ctrl);
 int otto_l3tbl_930x_routes_clear(struct otto_l3_ctrl *ctrl);
 int otto_l3tbl_930x_cpu_nh_setup(struct otto_l3_ctrl *ctrl);
 
+/* Callbacks for the RTL931x configuration in otto_l3.c. */
+void otto_l3tbl_931x_get_router_mac(struct otto_l3_ctrl *ctrl,
+				    u32 idx, struct otto_l3tbl_router_mac *m);
+void otto_l3tbl_931x_set_router_mac(struct otto_l3_ctrl *ctrl,
+				    u32 idx, struct otto_l3tbl_router_mac *m);
+int otto_l3tbl_931x_set_egress_intf(struct otto_l3_ctrl *ctrl, int idx,
+				    struct otto_l3tbl_intf *intf);
+int otto_l3tbl_931x_get_smac(struct otto_l3_ctrl *ctrl, u32 idx, u64 *mac);
+int otto_l3tbl_931x_set_smac(struct otto_l3_ctrl *ctrl, u32 idx, u64 mac);
+int otto_l3tbl_931x_set_nexthop(struct otto_l3_ctrl *ctrl, int idx, u16 dmac_id,
+				u16 interface);
+int otto_l3tbl_931x_host_route_write(struct otto_l3_ctrl *ctrl, int idx,
+				     struct otto_l3_route *rt);
+int otto_l3tbl_931x_find_slot(struct otto_l3_ctrl *ctrl, struct otto_l3_route *rt,
+			      bool must_exist);
+int otto_l3tbl_931x_route_matches(struct otto_l3_ctrl *ctrl, int row,
+				  struct otto_l3_route *rt);
+int otto_l3tbl_931x_route_write(struct otto_l3_ctrl *ctrl, int idx, struct otto_l3_route *rt);
+int otto_l3tbl_931x_route_lookup_hw(struct otto_l3_ctrl *ctrl, struct otto_l3_route *rt);
+int otto_l3tbl_931x_route_rows_move(struct otto_l3_ctrl *ctrl, int dst, int src, int count);
+int otto_l3tbl_931x_setup(struct otto_l3_ctrl *ctrl);
+
 int otto_l3tbl_router_mac_get(struct otto_l3_ctrl *ctrl, struct net_device *ndev);
 bool otto_l3tbl_host_shadowed(struct otto_l3_ctrl *ctrl, struct otto_l3_route *r);
 void otto_l3tbl_route_intf_put(struct otto_l3_ctrl *ctrl, struct otto_l3_route *r);
