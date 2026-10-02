@@ -17,6 +17,8 @@
 #include "otto_vlan.h"
 #include "otto_stp.h"
 
+#define RTL931X_PRI_SEL_PORT_PRI(p)		(0x900C + (((p) / 10) * 4))
+
 #define RTL931X_TRK_HASH_CTRL			(0xBA70)
 #define RTL931X_TRK_CTRL			(0xBA78)
 
@@ -468,6 +470,9 @@ const struct rtldsa_config rtldsa_931x_cfg = {
 	.tc_egress_shaper_set = otto_tc_931x_egress_shaper_set,
 	.tc_max_burst = U16_MAX,
 	.qos_init = otto_qos_931x_init,
+	.pri_sel_port_pri = RTL931X_PRI_SEL_PORT_PRI(0),
+	.pri_sel_remap_dscp = RTL931X_REMAP_DSCP(0),
+	.pri_sel_port_tbl_idx = RTL931X_PORT_TBL_IDX_CTRL(0),
 	.trk_ctrl = RTL931X_TRK_CTRL,
 	.trk_hash_ctrl = RTL931X_TRK_HASH_CTRL,
 	.prepare_lag_fdb = otto_lag_93xx_prepare_fdb,
