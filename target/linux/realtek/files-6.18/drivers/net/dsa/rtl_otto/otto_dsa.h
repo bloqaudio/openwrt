@@ -122,6 +122,8 @@ struct otto_dsa_queue {
 	u8 ets_weight;
 };
 
+struct psample_group;
+
 enum rtldsa_storm_type {
 	RTLDSA_STORM_BROADCAST,
 	RTLDSA_STORM_MULTICAST,
@@ -139,6 +141,10 @@ struct rtldsa_port {
 	unsigned long rate_police_egress;
 	unsigned long rate_police_ingress;
 	unsigned long storm_police[RTLDSA_STORM_TYPES];
+	unsigned long sample_cookie;
+	struct psample_group __rcu *sample_group;
+	u32 sample_rate;
+	u32 sample_trunc;
 	u32 ets_handle;
 	u16 ets_children;
 	bool ets_offloadable;
@@ -553,6 +559,7 @@ struct rtldsa_config {
 				    u64 rate_bytes_ps, u32 burst);
 	u32 tc_max_burst;
 	int (*storm_set)(int port, enum rtldsa_storm_type type, u64 rate_pkt_ps, u32 burst_pkt);
+	int (*sample_set)(int port, u32 rate);
 	void (*qos_init)(struct otto_dsa_priv *priv);
 	int (*trk_mbr_ctr)(int group);
 	void (*lag_switch_init)(struct otto_dsa_priv *priv);
