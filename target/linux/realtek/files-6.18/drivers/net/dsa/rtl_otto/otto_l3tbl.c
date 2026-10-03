@@ -1616,6 +1616,19 @@ int otto_l3tbl_route_intf_get(struct otto_l3_ctrl *ctrl, struct otto_l3_route *r
 	return route->nh.if_id < 0 ? route->nh.if_id : 0;
 }
 
+/* The neighbour work holds no RTNL, which finding the devices that have the
+ * MAC needs: otto_l3tbl_router_mac_sync() remembers them later.
+ */
+int otto_l3tbl_neigh_intf_get(struct otto_l3_ctrl *ctrl, struct otto_l3_route *route,
+			      u64 mac, int vlan)
+{
+	if (otto_l3tbl_alloc_router_mac(ctrl, mac))
+		return -ENOSPC;
+
+	route->nh.if_id = otto_l3tbl_alloc_egress_intf(ctrl, mac, vlan, ROUTE_MTU_ID);
+	return route->nh.if_id < 0 ? route->nh.if_id : 0;
+}
+
 /* Routes out of a device that took a new MAC go out with that one as source:
  * each moves to an egress interface carrying it, and the next hop it has
  * programmed moves with it. This runs on the queue the neighbour work runs on,

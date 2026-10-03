@@ -129,6 +129,8 @@ int otto_l3tbl_host_rewrite(struct otto_l3_ctrl *ctrl, struct otto_l3_route *r);
 void otto_l3tbl_host_remove(struct otto_l3_ctrl *ctrl, struct otto_l3_route *r);
 int otto_l3tbl_route_intf_get(struct otto_l3_ctrl *ctrl, struct otto_l3_route *route,
 			      struct net_device *ndev, int vlan);
+int otto_l3tbl_neigh_intf_get(struct otto_l3_ctrl *ctrl, struct otto_l3_route *route,
+			      u64 mac, int vlan);
 void otto_l3tbl_egress_sync(struct otto_l3_ctrl *ctrl, struct net_device *dev, u64 mac);
 void otto_l3tbl_catchalls_init(struct otto_l3_ctrl *ctrl);
 
