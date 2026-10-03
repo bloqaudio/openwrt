@@ -117,6 +117,7 @@ struct otto_l3_route {
 	bool vid_lost;			/* its device has no VID to route in any more */
 	bool waits_for_dev;	/* trapped until its device has a switch port and a VID */
 	bool l2_wait;		/* trapped until the switch learns its gateway */
+	bool neigh;
 	dscp_t dscp;
 	u8 fib_type;
 	struct otto_l3_route_attr attr;
