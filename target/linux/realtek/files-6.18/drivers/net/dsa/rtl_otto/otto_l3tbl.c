@@ -1718,7 +1718,7 @@ void otto_l3tbl_catchalls_init(struct otto_l3_ctrl *ctrl)
 	/* Before the notifiers, so no destination is dropped in the window
 	 * where the tables are live and the routes have not arrived yet.
 	 */
-	if (otto_l3tbl_catchall_add(ctrl, ROUTE_TYPE_IP6UC))
+	if (ctrl->cfg->v6_slot_to_row && otto_l3tbl_catchall_add(ctrl, ROUTE_TYPE_IP6UC))
 		dev_err(dev, "no row for the IPv6 catch-all, destinations without one will be dropped\n");
 
 	if (otto_l3tbl_catchall_add(ctrl, ROUTE_TYPE_IP4UC))
