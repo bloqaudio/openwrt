@@ -1473,7 +1473,7 @@ static void otto_l3tbl_flow_nexthop_release(struct otto_l3_ctrl *ctrl,
 {
 	int err;
 
-	if (nh->id < MAX_ROUTES || nh->id >= MAX_ROUTES + MAX_HOST_ROUTES)
+	if (nh->id < ctrl->max_routes || nh->id >= ctrl->max_routes + ctrl->max_host_routes)
 		return;
 
 	mutex_lock(ctrl->lock);
@@ -1485,7 +1485,7 @@ static void otto_l3tbl_flow_nexthop_release(struct otto_l3_ctrl *ctrl,
 	otto_fdb_nexthop_del(ctrl->priv, &nh->fdb);
 	otto_l3tbl_intf_put(ctrl, nh->if_id);
 	otto_l3_dmac_put(ctrl, nh->dmac_id);
-	clear_bit(nh->id - MAX_ROUTES, ctrl->host_route_use_bm);
+	clear_bit(nh->id - ctrl->max_routes, ctrl->host_route_use_bm);
 	memset(nh, 0, sizeof(*nh));
 	nh->if_id = -1;
 	nh->dmac_id = -1;
@@ -1524,15 +1524,15 @@ int otto_l3tbl_flow_nexthop_get(struct otto_dsa_priv *priv, struct otto_l3_nexth
 	nh->if_id = -1;
 	nh->dmac_id = -1;
 	mutex_lock(ctrl->lock);
-	idx = find_first_zero_bit(ctrl->host_route_use_bm, MAX_HOST_ROUTES);
-	if (idx < MAX_HOST_ROUTES)
+	idx = find_first_zero_bit(ctrl->host_route_use_bm, ctrl->max_host_routes);
+	if (idx < ctrl->max_host_routes)
 		set_bit(idx, ctrl->host_route_use_bm);
 	mutex_unlock(ctrl->lock);
-	if (idx == MAX_HOST_ROUTES) {
+	if (idx == ctrl->max_host_routes) {
 		err = -ENOSPC;
 		goto unlock;
 	}
-	nh->id = MAX_ROUTES + idx;
+	nh->id = ctrl->max_routes + idx;
 	nh->fdb.mac = nh->gw = dmac;
 	nh->fdb.rvid = vlan;
 	nh->if_id = otto_l3tbl_alloc_egress_intf(ctrl, smac, vlan, FLOW_MTU_ID);
