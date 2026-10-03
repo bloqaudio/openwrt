@@ -152,6 +152,9 @@ struct otto_l3_config {
 	 * own MAC; RTL838x has only that one.
 	 */
 	int n_switch_macs;
+	/* Every route id names a next hop, so both pools share the next hop table */
+	int max_routes;
+	int max_host_routes;
 	int (*find_slot)(struct otto_l3_ctrl *ctrl, struct otto_l3_route *rt, bool must_exist);
 	void (*get_egress_intf)(struct otto_l3_ctrl *ctrl, int idx, struct otto_l3_intf *intf);
 	int (*set_egress_intf)(struct otto_l3_ctrl *ctrl, int idx, struct otto_l3_intf *intf);
@@ -241,8 +244,10 @@ struct otto_l3_ctrl {
 	u64 gate_any_ports;	/* ports it traps the other frames of */
 	struct list_head routes_list;
 	struct list_head rmac_devs;	/* devices router MACs follow */
-	DECLARE_BITMAP(route_use_bm, MAX_ROUTES);
-	DECLARE_BITMAP(host_route_use_bm, MAX_HOST_ROUTES);
+	int max_routes;
+	int max_host_routes;
+	unsigned long *route_use_bm;
+	unsigned long *host_route_use_bm;
 	struct otto_l3_intf interfaces[MAX_SMACS];
 	unsigned int intf_refs[MAX_SMACS];	/* routes holding each */
 	struct otto_l3_dmac *dmacs;		/* what each DMAC entry holds */

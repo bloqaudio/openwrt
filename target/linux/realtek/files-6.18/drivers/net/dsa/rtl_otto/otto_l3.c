@@ -3566,7 +3566,7 @@ static void otto_l3_flow_nexthop_release(struct otto_l3_ctrl *ctrl,
 {
 	int err;
 
-	if (nh->id < MAX_ROUTES || nh->id >= MAX_ROUTES + MAX_HOST_ROUTES)
+	if (nh->id < ctrl->max_routes || nh->id >= ctrl->max_routes + ctrl->max_host_routes)
 		return;
 
 	mutex_lock(ctrl->lock);
@@ -3578,7 +3578,7 @@ static void otto_l3_flow_nexthop_release(struct otto_l3_ctrl *ctrl,
 	otto_fdb_nexthop_del(ctrl->priv, nh);
 	otto_l3_intf_put(ctrl, nh->if_id);
 	otto_l3_dmac_put(ctrl, nh->dmac_id);
-	clear_bit(nh->id - MAX_ROUTES, ctrl->host_route_use_bm);
+	clear_bit(nh->id - ctrl->max_routes, ctrl->host_route_use_bm);
 	memset(nh, 0, sizeof(*nh));
 	nh->if_id = -1;
 	nh->dmac_id = -1;
@@ -3617,15 +3617,15 @@ int otto_l3_flow_nexthop_get(struct otto_dsa_priv *priv, struct otto_l3_nexthop 
 	nh->if_id = -1;
 	nh->dmac_id = -1;
 	mutex_lock(ctrl->lock);
-	idx = find_first_zero_bit(ctrl->host_route_use_bm, MAX_HOST_ROUTES);
-	if (idx < MAX_HOST_ROUTES)
+	idx = find_first_zero_bit(ctrl->host_route_use_bm, ctrl->max_host_routes);
+	if (idx < ctrl->max_host_routes)
 		set_bit(idx, ctrl->host_route_use_bm);
 	mutex_unlock(ctrl->lock);
-	if (idx == MAX_HOST_ROUTES) {
+	if (idx == ctrl->max_host_routes) {
 		err = -ENOSPC;
 		goto unlock;
 	}
-	nh->id = MAX_ROUTES + idx;
+	nh->id = ctrl->max_routes + idx;
 	nh->mac = nh->gw = dmac;
 	nh->rvid = vlan;
 	nh->if_id = otto_l3_alloc_egress_intf(ctrl, smac, vlan, FLOW_MTU_ID);
@@ -4036,7 +4036,7 @@ static void otto_l3_route_free(struct otto_l3_ctrl *ctrl, struct otto_l3_route *
 	 * are stale
 	 */
 	if (r->is_host_route)
-		clear_bit(r->id - MAX_ROUTES, ctrl->host_route_use_bm);
+		clear_bit(r->id - ctrl->max_routes, ctrl->host_route_use_bm);
 	else if (!ctrl->prefix_rows_stale)
 		clear_bit(r->id, ctrl->route_use_bm);
 
@@ -4189,7 +4189,7 @@ static struct otto_l3_route *otto_l3_route_alloc(struct otto_l3_ctrl *ctrl,
 {
 	bool host = kind == ROUTE_HOST;
 	unsigned long *use_bm = host ? ctrl->host_route_use_bm : ctrl->route_use_bm;
-	int size = host ? MAX_HOST_ROUTES : MAX_ROUTES;
+	int size = host ? ctrl->max_host_routes : ctrl->max_routes;
 	struct otto_l3_route *r;
 	int idx;
 
@@ -4213,7 +4213,7 @@ static struct otto_l3_route *otto_l3_route_alloc(struct otto_l3_ctrl *ctrl,
 	/* We require a unique route ID irrespective of whether it is a prefix or host
 	 * route (on RTL93xx) as we use this ID to associate a next-hop entry
 	 */
-	r->id = host ? idx + MAX_ROUTES : idx;
+	r->id = host ? idx + ctrl->max_routes : idx;
 	r->row = -1;	/* no row until placed; a host route never has one */
 	r->gw_ip = *gw;
 	r->pr.packet_cntr = -1;
@@ -7120,6 +7120,8 @@ const struct otto_l3_config otto_l3_930x_cfg = {
 const struct otto_l3_config otto_l3_931x_cfg = {
 	.use_l3_tables = true,
 	.fib_replay = true,
+	.max_routes = 4096,
+	.max_host_routes = 4096,
 	.find_slot = otto_l3_931x_find_slot,
 	.get_smac = otto_l3_931x_get_smac,
 	.set_smac = otto_l3_931x_set_smac,
@@ -7132,7 +7134,7 @@ const struct otto_l3_config otto_l3_931x_cfg = {
 	.route_rows_move = otto_l3_931x_route_rows_move,
 	.route_matches = otto_l3_931x_route_matches,
 	.route_write = otto_l3_931x_route_write,
-	.prefix_rows = MAX_ROUTES,
+	.prefix_rows = 4096,
 	.setup = otto_l3_931x_setup,
 };
 
@@ -7512,6 +7514,13 @@ int otto_l3_probe(struct device *dev, struct otto_dsa_priv *priv)
 		if (!ctrl->dmacs || !ctrl->dmac_refs)
 			return -ENOMEM;
 	}
+
+	ctrl->max_routes = ctrl->cfg->max_routes ?: MAX_ROUTES;
+	ctrl->max_host_routes = ctrl->cfg->max_host_routes ?: MAX_HOST_ROUTES;
+	ctrl->route_use_bm = devm_bitmap_zalloc(dev, ctrl->max_routes, GFP_KERNEL);
+	ctrl->host_route_use_bm = devm_bitmap_zalloc(dev, ctrl->max_host_routes, GFP_KERNEL);
+	if (!ctrl->route_use_bm || !ctrl->host_route_use_bm)
+		return -ENOMEM;
 
 	if (ctrl->cfg->setup) {
 		err = ctrl->cfg->setup(ctrl);
