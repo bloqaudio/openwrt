@@ -101,6 +101,7 @@ struct otto_l3_route {
 	int id;				/* ID number of this route */
 	int row;			/* Row it occupies in the prefix route table */
 	bool row_reserved;		/* Placed prefix row without a confirmed write */
+	int slot;			/* Host table slot, valid while hw_forward */
 	unsigned int members;		/* FIB entries a trap row stands for */
 	struct list_head srcs;		/* source-specific routes a trap row stands for */
 	bool srcs_incomplete;		/* a source could not be tracked */
@@ -171,6 +172,7 @@ struct otto_l3_config {
 	/* DMAC entries the next hop field of an L2 entry can name, at most MAX_DMACS */
 	int n_dmacs;
 	int (*host_route_write)(struct otto_l3_ctrl *ctrl, int idx, struct otto_l3_route *rt);
+	bool (*host_route_hit_clear)(struct otto_l3_ctrl *ctrl, int idx);
 	void (*get_router_mac)(struct otto_l3_ctrl *ctrl, u32 idx, struct otto_l3_router_mac *m);
 	void (*set_router_mac)(struct otto_l3_ctrl *ctrl, u32 idx, struct otto_l3_router_mac *m);
 	void (*get_nexthop)(struct otto_l3_ctrl *ctrl, int idx, u16 *dmac_id, u16 *interface);
@@ -244,6 +246,7 @@ struct otto_l3_ctrl {
 	int gate_rules;		/* how many, or -1 when unknown */
 	u64 gate_tag_ports;	/* ports it traps the other tagged frames of */
 	u64 gate_any_ports;	/* ports it traps the other frames of */
+	struct delayed_work activity_work;
 	struct list_head routes_list;
 	struct list_head rmac_devs;	/* devices router MACs follow */
 	int max_routes;
