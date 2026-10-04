@@ -3345,6 +3345,41 @@ out_free:
 	otto_l3_route_free(ctrl, r);
 }
 
+static void otto_l3_neigh_used(struct otto_l3_route *r)
+{
+	struct net_device *dev;
+	struct neighbour *n;
+
+	dev = dev_get_by_index(&init_net, r->gw_ifindex);
+	if (!dev)
+		return;
+
+	n = neigh_lookup(&arp_tbl, &r->gw_ip.s6_addr32[3], dev);
+	if (n) {
+		neigh_event_send(n, NULL);
+		neigh_release(n);
+	}
+
+	dev_put(dev);
+}
+
+static void otto_l3_activity_work_do(struct work_struct *work)
+{
+	struct otto_l3_ctrl *ctrl = container_of(to_delayed_work(work), struct otto_l3_ctrl,
+						 activity_work);
+	struct otto_l3_route *r;
+
+	mutex_lock(&ctrl->resource_lock);
+	list_for_each_entry(r, &ctrl->routes_list, list)
+		if (r->neigh && r->hw_forward && ctrl->cfg->host_route_hit_clear(ctrl, r->slot))
+			otto_l3_neigh_used(r);
+	mutex_unlock(&ctrl->resource_lock);
+
+	/* A longer interval lets a neighbour in use go stale between passes */
+	queue_delayed_work(ctrl->priv->wq, &ctrl->activity_work,
+			   max_t(unsigned long, NEIGH_VAR(&arp_tbl.parms, DELAY_PROBE_TIME), HZ));
+}
+
 static void otto_l3_net_event_work_do(struct work_struct *work)
 {
 	struct otto_l3_net_event_work *net_work =
@@ -3573,6 +3608,7 @@ const struct otto_l3_config otto_l3_931x_cfg = {
 	.set_smac = otto_l3tbl_931x_set_smac,
 	.set_egress_intf = otto_l3tbl_931x_set_egress_intf,
 	.host_route_write = otto_l3tbl_931x_host_route_write,
+	.host_route_hit_clear = otto_l3tbl_931x_host_route_hit_clear,
 	.get_router_mac = otto_l3tbl_931x_get_router_mac,
 	.set_router_mac = otto_l3tbl_931x_set_router_mac,
 	.set_nexthop = otto_l3tbl_931x_set_nexthop,
@@ -3715,6 +3751,7 @@ void otto_l3_remove(struct otto_dsa_priv *priv)
 	disable_work_sync(&ctrl->bridge_work);
 	disable_delayed_work_sync(&ctrl->l2_wait_work);
 	disable_delayed_work_sync(&ctrl->isolation_work);
+	cancel_delayed_work_sync(&ctrl->activity_work);
 
 	if (ctrl->nd_nb.notifier_call) {
 		unregister_netdevice_notifier(&ctrl->nd_nb);
@@ -4015,6 +4052,7 @@ int otto_l3_probe(struct device *dev, struct otto_dsa_priv *priv)
 	INIT_DELAYED_WORK(&ctrl->l2_wait_work, otto_l3_l2_wait_work_do);
 	disable_delayed_work(&ctrl->l2_wait_work);
 	otto_l3pie_isolation_init(ctrl);
+	INIT_DELAYED_WORK(&ctrl->activity_work, otto_l3_activity_work_do);
 	INIT_WORK(&ctrl->fwd_report_work, otto_l3_fwd_report_work_do);
 	INIT_WORK(&ctrl->fwd_work, otto_l3_fwd_work_do);
 	disable_work(&ctrl->fwd_work);
@@ -4155,6 +4193,9 @@ int otto_l3_probe(struct device *dev, struct otto_dsa_priv *priv)
 
 	if (ctrl->cfg->dbgfs_init)
 		ctrl->cfg->dbgfs_init(ctrl);
+
+	if (ctrl->cfg->host_route_hit_clear)
+		queue_delayed_work(priv->wq, &ctrl->activity_work, HZ);
 
 	return 0;
 }

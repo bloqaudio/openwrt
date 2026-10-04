@@ -106,6 +106,7 @@ int otto_l3tbl_931x_set_nexthop(struct otto_l3_ctrl *ctrl, int idx, u16 dmac_id,
 				u16 interface);
 int otto_l3tbl_931x_host_route_write(struct otto_l3_ctrl *ctrl, int idx,
 				     struct otto_l3_route *rt);
+bool otto_l3tbl_931x_host_route_hit_clear(struct otto_l3_ctrl *ctrl, int idx);
 int otto_l3tbl_931x_find_slot(struct otto_l3_ctrl *ctrl, struct otto_l3_route *rt,
 			      bool must_exist);
 int otto_l3tbl_931x_route_matches(struct otto_l3_ctrl *ctrl, int row,

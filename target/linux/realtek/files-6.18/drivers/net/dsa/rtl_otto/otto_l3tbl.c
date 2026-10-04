@@ -1375,6 +1375,7 @@ static void otto_l3tbl_host_unshadow(struct otto_l3_ctrl *ctrl, struct otto_l3_r
 
 		slot = ctrl->cfg->find_slot(ctrl, q, false);
 		if (slot >= 0 && !ctrl->cfg->host_route_write(ctrl, slot, q)) {
+			q->slot = slot;
 			q->hw_forward = otto_l3_route_offloaded(ctrl) &&
 					q->attr.action == ROUTE_ACT_FORWARD;
 			otto_l3_fib4_flags_set(ctrl, q, q->attr.action == ROUTE_ACT_FORWARD,
@@ -1406,6 +1407,7 @@ int otto_l3tbl_host_install(struct otto_l3_ctrl *ctrl, struct otto_l3_route *r)
 		return slot;
 
 	dev_dbg(ctrl->dev, "Got slot for route: %d\n", slot);
+	r->slot = slot;
 	err = ctrl->cfg->host_route_write(ctrl, slot, r);
 	if (!err && r->tb_id == RT_TABLE_LOCAL)
 		otto_l3tbl_host_shadow(ctrl, r);
@@ -2766,6 +2768,21 @@ int otto_l3tbl_931x_host_route_write(struct otto_l3_ctrl *ctrl, int idx,
 
 	return otto_table_write(RTL9310_TBL_L3_HOST_ROUTE_IPUC, otto_l3tbl_931x_row_addr(idx),
 				&data);
+}
+
+bool otto_l3tbl_931x_host_route_hit_clear(struct otto_l3_ctrl *ctrl, int idx)
+{
+	int addr = otto_l3tbl_931x_row_addr(idx);
+	u32 data[4];
+
+	otto_table_read(RTL9310_TBL_L3_HOST_ROUTE_IPUC, addr, &data);
+	if (!(data[0] & BIT(31)) || !(data[3] & BIT(15)))
+		return false;
+
+	data[3] &= ~BIT(15);
+	otto_table_write(RTL9310_TBL_L3_HOST_ROUTE_IPUC, addr, &data);
+
+	return true;
 }
 
 int otto_l3tbl_931x_find_slot(struct otto_l3_ctrl *ctrl, struct otto_l3_route *rt,
