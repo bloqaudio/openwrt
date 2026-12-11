@@ -13,6 +13,7 @@
 #include "otto_mac.h"
 #include "otto_dsa.h"
 #include "otto_stats.h"
+#include "otto_storm.h"
 #include "otto_tc.h"
 #include "otto_vlan.h"
 #include "otto_stp.h"
@@ -474,6 +475,11 @@ const struct otto_dsa_cfg otto_dsa_931x_cfg = {
 	.tc_egress_shaper_set = otto_tc_931x_egress_shaper_set,
 	.tc_max_burst = U16_MAX,
 	.sflow_ctrl = RTL931X_SFLOW_CTRL,
+	.storm_init = otto_storm_931x_init,
+	.storm_bcast_set = otto_storm_931x_bcast_set,
+	.storm_milli_pkts = 994,
+	.storm_max_rate = GENMASK(23, 0),
+	.storm_max_burst = U16_MAX,
 	.qos_init = otto_qos_931x_init,
 	.pri_sel_port_pri = RTL931X_PRI_SEL_PORT_PRI(0),
 	.pri_sel_remap_dscp = RTL931X_REMAP_DSCP(0),
