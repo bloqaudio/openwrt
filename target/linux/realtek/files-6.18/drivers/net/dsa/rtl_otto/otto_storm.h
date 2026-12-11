@@ -9,5 +9,7 @@ struct otto_dsa_priv;
 
 void otto_storm_930x_init(struct otto_dsa_priv *priv);
 int otto_storm_930x_bcast_set(struct otto_dsa_priv *priv, int port, u32 rate, u32 burst);
+void otto_storm_931x_init(struct otto_dsa_priv *priv);
+int otto_storm_931x_bcast_set(struct otto_dsa_priv *priv, int port, u32 rate, u32 burst);
 
 #endif /* _OTTO_STORM_H */
